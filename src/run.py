@@ -5,10 +5,12 @@
     python src/run.py --only lapse         filter by substring of "task/run"
     python src/run.py --smoke              one small run (1 crate in 20) to test the pipeline
 
-Three kinds of run:
-  tabpfn-rel-<schema>      TabPFNRel(model="client"), exactly as shipped, on tasks/<schema>.yaml
-  hand+tabpfn4             the hand-built table sent to TabPFN-4 with TabPFN-Rel's backend settings
-  dfs-<subset>+tabpfn4     TabPFN-Rel's own feature matrix restricted to some tables (ablation)
+Two kinds of run:
+  tabpfn-rel-<schema>      TabPFNRel(model="client"), exactly as shipped, on that schema file
+  <blocks>+tabpfn4         column blocks joined and sent to TabPFN-4 with TabPFN-Rel's backend
+                           settings. Blocks: hand (the hand-built table), windows (its
+                           recent-window counts only), dfs-plain / dfs-unrolled (TabPFN-Rel's
+                           own matrix), dfs-own (that matrix, crate's own versions only).
 
 Each run is skipped if its predictions exist. Tokens are measured from the
 account counter before and after, and the door's total is capped.
@@ -54,6 +56,25 @@ PLAN = [
     ("lapse", "dfs-own+tabpfn4", 0),
     ("lapse", "tabpfn-rel-unrolled", 1),
     ("lapse", "tabpfn-rel-unrolled", 2),
+    ("lapse", "dfs-unrolled+windows+tabpfn4", 0),
+    ("lapse", "dfs-unrolled+hand+tabpfn4", 0),
+    ("adoption", "dfs-unrolled+hand+tabpfn4", 0),
+    ("growth", "dfs-unrolled+hand+tabpfn4", 0),
+]
+# The same three tasks tested a year earlier (cut at the end of 2024, scored on 2025).
+PLAN += [
+    (f"{task}@2024-12-14", run, 0)
+    for task in ("lapse", "adoption", "growth")
+    for run in ("tabpfn-rel-plain", "tabpfn-rel-unrolled", "hand+tabpfn4")
+]
+# More seeds, so the plain-against-unrolled comparison is not one draw each.
+PLAN += [
+    ("lapse", "tabpfn-rel-plain", 1),
+    ("lapse", "tabpfn-rel-plain", 2),
+    ("adoption", "tabpfn-rel-plain", 1),
+    ("adoption", "tabpfn-rel-plain", 2),
+    ("adoption", "tabpfn-rel-unrolled", 1),
+    ("adoption", "tabpfn-rel-unrolled", 2),
 ]
 
 
@@ -86,26 +107,48 @@ def typed(df):
     return type_columns(df, set())[0]
 
 
+# Counts over a recent window: the one thing depth-4 feature synthesis cannot write.
+WINDOWS = [
+    "rel_30", "rel_90", "rel_180", "rel_365", "rel_year2", "rel_year3", "active_months_365",
+    "prerelease_365", "n_publishers_365", "deps_added_365", "dependents_30", "dependents_90",
+    "dependents_365", "outside_dependents_90", "outside_dependents_365", "outside_dependents_year2",
+]
+
+
+def block(task, name):
+    """One column block as (train, test) frames indexed by (timestamp, crate_id)."""
+    if name in ("hand", "windows"):
+        hand = pd.read_parquet(features_hand.path(task)).set_index(["timestamp", "crate_id"])
+        fit, test = hand[hand.split != "test"], hand[hand.split == "test"]
+        cols = WINDOWS if name == "windows" else [c for c in hand.columns if c not in ("split", "y")]
+        return fit[cols + ["y"]].rename(columns={"y": "_y"}), test[cols]
+    schema = "unrolled" if name == "dfs-unrolled" else "plain"
+    f = features_dfs.load(task, schema)
+    fit, test = (f[k].set_index(["_timestamp", "_crate_id"]) for k in ("outer_train", "outer_test"))
+    fit.index.names = test.index.names = ["timestamp", "crate_id"]
+    test = test.drop(columns="_y", errors="ignore")
+    if name == "dfs-own":
+        keep = [c for c in test.columns if in_subset(c, "own")]
+        fit, test = fit[keep + ["_y"]], test[keep]
+    return fit, test
+
+
 def frames(task, run):
     """Train and test frames for a run, as they are uploaded: X, y, cutoff times, test ids."""
-    if run == "hand+tabpfn4":
-        hand = pd.read_parquet(features_hand.path(task))
-        fit, test = hand[hand.split != "test"], hand[hand.split == "test"]
-        drop = ["split", "timestamp", "crate_id", "y"]
-        Xa, Xb = typed(fit.drop(columns=drop)), typed(test.drop(columns=drop))
-        ya, ta, ids_a, ids_b = fit.y.to_numpy(), fit.timestamp.to_numpy(), fit.crate_id, test.crate_id
-    else:
-        schema = "unrolled" if "unrolled" in run else "plain"
-        f = features_dfs.load(task, schema)
-        fit, test = f["outer_train"], f["outer_test"]
-        keys = ["_timestamp", "_crate_id", "_y"]
-        Xa, Xb = fit.drop(columns=keys), test.drop(columns=keys, errors="ignore")
-        if run.startswith("dfs-"):
-            keep = [c for c in Xa.columns if in_subset(c, run[4:].split("+")[0])]
-            Xa, Xb = Xa[keep], Xb[keep]
-        ya, ta, ids_a, ids_b = fit._y.to_numpy(), fit._timestamp.to_numpy(), fit._crate_id, test._crate_id
-    Xa = Xa.reset_index(drop=True).assign(name__raw_text=crate_names(ids_a))
-    Xb = Xb.reset_index(drop=True).assign(name__raw_text=crate_names(ids_b))
+    names = run.removesuffix("+tabpfn4").split("+")
+    if run.startswith("tabpfn-rel-"):
+        names = [f"dfs-{run.removeprefix('tabpfn-rel-')}"]
+    fit, test = block(task, names[0])
+    for name in names[1:]:
+        more_fit, more_test = block(task, name)
+        fit = fit.join(more_fit.drop(columns="_y"), how="left", validate="1:1")
+        test = test.join(more_test, how="left", validate="1:1")
+    ya = fit["_y"].to_numpy()
+    Xa, Xb = typed(fit.drop(columns="_y").reset_index(drop=True)), typed(test.reset_index(drop=True))
+    ta = fit.index.get_level_values("timestamp").to_numpy()
+    ids_a, ids_b = fit.index.get_level_values("crate_id"), test.index.get_level_values("crate_id")
+    Xa = Xa.assign(name__raw_text=crate_names(ids_a))
+    Xb = Xb.assign(name__raw_text=crate_names(ids_b))
     return Xa, ya, ta, Xb, ids_b.to_numpy()
 
 
@@ -172,7 +215,7 @@ def execute(task, run, seed, cost, shape_a, shape_b):
     else:
         Xa, ya, ta, Xb, ids = frames(task, run)
         pred = fit_predict_tfm(Xa, ya, ta, Xb, kind_of(task), seed)
-        model, feats = "tabpfn-4", run.split("+")[0]
+        model, feats = "tabpfn-4", run.removesuffix("+tabpfn4")
     used = api_usage() - before
     store.save(
         task, name, ids, pred, features=feats, model=model, seed=seed, train_rows=shape_a[0],
