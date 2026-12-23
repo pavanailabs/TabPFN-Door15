@@ -1,0 +1,29 @@
+# How many new dependents will an established crate gain?
+# Scored: crates with at least 10 outside dependents (crates from a different
+# maintainer). new_dependents = number of outside crates that start depending
+# on it in the next 365 days (normal or build dependency).
+database: database.yaml
+entity_table: crates
+entity_col: crate_id
+time_col: timestamp
+target_col: new_dependents
+task_type: regression
+timedelta: 365 days
+num_eval_timestamps: 1
+val_timestamp: '2024-12-14'
+test_timestamp: '2025-12-15'
+query: |
+  WITH outside AS (
+    SELECT dep_crate_id, created_at FROM deps WHERE kind < 2 AND NOT same_maintainer
+  ),
+  established AS (
+    SELECT t.timestamp, o.dep_crate_id AS crate_id
+    FROM timestamp_df t JOIN outside o ON o.created_at <= t.timestamp
+    GROUP BY 1, 2 HAVING count(*) >= 10
+  )
+  SELECT s.timestamp, s.crate_id,
+    (SELECT count(*) FROM outside o
+     WHERE o.dep_crate_id = s.crate_id
+       AND o.created_at > s.timestamp
+       AND o.created_at <= s.timestamp + INTERVAL '{timedelta}') AS new_dependents
+  FROM established s

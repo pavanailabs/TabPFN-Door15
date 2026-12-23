@@ -1,0 +1,49 @@
+# The crates.io database, as prepared by src/prepare.py (paths are relative to
+# data/tables). Every table that records something happening has a time_col, so
+# TabPFN-Rel only shows a row to predictions made after it was written.
+crates:
+  pkey: id
+  time_col: created_at
+  path: crates.parquet
+  columns: [id, name, created_at]
+versions:
+  pkey: id
+  time_col: created_at
+  path: versions.parquet
+  fkeys:
+    crate_id: crates
+    published_by: users
+# One row per (dependent crate, dependency crate), dated at the first version of
+# the dependent that declared it. Both ends point at crates.
+deps:
+  pkey: id
+  time_col: created_at
+  path: deps.parquet
+  fkeys:
+    crate_id: crates
+    dep_crate_id: crates
+users:
+  pkey: id
+  path: users.parquet
+keywords:
+  pkey: id
+  path: keywords.parquet
+  columns: [id, keyword]
+categories:
+  pkey: id
+  path: categories.parquet
+  columns: [id, slug]
+crate_keywords:
+  pkey: id
+  time_col: created_at
+  path: crate_keywords.parquet
+  fkeys:
+    crate_id: crates
+    keyword_id: keywords
+crate_categories:
+  pkey: id
+  time_col: created_at
+  path: crate_categories.parquet
+  fkeys:
+    crate_id: crates
+    category_id: categories

@@ -1,0 +1,25 @@
+# Will a new crate be picked up by someone else?
+# Scored: crates first published in the past 365 days. adopted = 1 if, in the
+# next 365 days, a crate from a different maintainer starts depending on it
+# (normal or build dependency; same_maintainer is defined in src/prepare.py).
+database: database.yaml
+entity_table: crates
+entity_col: crate_id
+time_col: timestamp
+target_col: adopted
+task_type: binary_classification
+timedelta: 365 days
+num_eval_timestamps: 1
+val_timestamp: '2024-12-14'
+test_timestamp: '2025-12-15'
+query: |
+  SELECT timestamp, c.id AS crate_id,
+    CAST(EXISTS (
+      SELECT 1 FROM deps d
+      WHERE d.dep_crate_id = c.id AND d.kind < 2 AND NOT d.same_maintainer
+        AND d.created_at > timestamp
+        AND d.created_at <= timestamp + INTERVAL '{timedelta}'
+    ) AS INTEGER) AS adopted
+  FROM timestamp_df, crates c
+  WHERE c.created_at > timestamp - INTERVAL '{timedelta}'
+    AND c.created_at <= timestamp

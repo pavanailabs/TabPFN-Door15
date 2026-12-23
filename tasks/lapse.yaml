@@ -1,0 +1,31 @@
+# Will a crate that others depend on go a year without a release?
+# Scored: crates with a release in the past 365 days and at least one normal or
+# build dependent. lapse = 1 if no version is published in the next 365 days.
+database: database.yaml
+entity_table: crates
+entity_col: crate_id
+time_col: timestamp
+target_col: lapse
+task_type: binary_classification
+timedelta: 365 days
+num_eval_timestamps: 1
+val_timestamp: '2024-12-14'
+test_timestamp: '2025-12-15'
+query: |
+  SELECT timestamp, c.id AS crate_id,
+    CAST(NOT EXISTS (
+      SELECT 1 FROM versions v
+      WHERE v.crate_id = c.id
+        AND v.created_at > timestamp
+        AND v.created_at <= timestamp + INTERVAL '{timedelta}'
+    ) AS INTEGER) AS lapse
+  FROM timestamp_df, crates c
+  WHERE c.created_at <= timestamp
+    AND EXISTS (
+      SELECT 1 FROM versions v
+      WHERE v.crate_id = c.id
+        AND v.created_at > timestamp - INTERVAL '{timedelta}'
+        AND v.created_at <= timestamp)
+    AND EXISTS (
+      SELECT 1 FROM deps d
+      WHERE d.dep_crate_id = c.id AND d.kind < 2 AND d.created_at <= timestamp)
