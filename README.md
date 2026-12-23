@@ -255,7 +255,7 @@ make estimate    # token estimate for every API run, spends nothing
 make smoke       # one small API run, about 13k tokens
 make run         # all API runs, about 4.5M tokens
 make forecast    # about 0.39M tokens
-make report      # results/report.md and results/scores.png
+make report      # results/report.md and results/scores.png, about 90 seconds
 ```
 
 `make report` needs neither the data nor a token: it reads the saved

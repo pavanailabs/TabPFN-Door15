@@ -38,6 +38,22 @@ def _auc(y, p):
     return (r[y == 1].sum() - n1 * (n1 + 1) / 2) / (n1 * n0)
 
 
+def _auc_resampler(y, p):
+    """AUROC of a resample given how often each row was drawn. The rows are
+    sorted once, so each resample costs a few sums instead of a new ranking."""
+    order = np.argsort(p, kind="stable")
+    ys = y[order]
+    group = np.r_[0, np.cumsum(np.diff(p[order]) != 0)]  # tied predictions share a group
+
+    def auc(counts):
+        w = counts[order]
+        pos = np.bincount(group, weights=w * ys)
+        neg = np.bincount(group, weights=w * (1 - ys))
+        return (pos * (np.cumsum(neg) - neg / 2)).sum() / (pos.sum() * neg.sum())
+
+    return auc
+
+
 def paired_bootstrap(y, a, b, metric, n=2000, seed=0):
     """Difference a - b on the same resampled rows: mean and 95% interval."""
     y, a, b = (np.asarray(v, dtype=float) for v in (y, a, b))
@@ -49,8 +65,14 @@ def paired_bootstrap(y, a, b, metric, n=2000, seed=0):
     }[metric]
     rng = np.random.default_rng(seed)
     diffs = np.empty(n)
+    if metric == "auroc":
+        fa, fb = _auc_resampler(y, a), _auc_resampler(y, b)
     for i in range(n):
         idx = rng.integers(0, len(y), len(y))
-        diffs[i] = f(y[idx], a[idx]) - f(y[idx], b[idx])
+        if metric == "auroc":
+            counts = np.bincount(idx, minlength=len(y)).astype(float)
+            diffs[i] = fa(counts) - fb(counts)
+        else:
+            diffs[i] = f(y[idx], a[idx]) - f(y[idx], b[idx])
     lo, hi = np.percentile(diffs, [2.5, 97.5])
     return float(f(y, a) - f(y, b)), float(lo), float(hi)
