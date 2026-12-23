@@ -110,6 +110,31 @@ TabPFN-Rel on both schemas with seeds 0, 1 and 2. The last column scores the ave
 | adoption | unrolled             |       3 |       0.8713 |   0.8711 |    0.8715 |                 0.8719 |
 | adoption | unrolled minus plain |         |              |   0.0054 |    0.0096 |                 0.0075 |
 
+## Is the gain only the plain schema's key-mode columns?
+
+In the plain schema `deps` has two keys to `crates`, and synthesis adds the most common value of each key per crate: an arbitrary neighbour's id, which also changes from one build to the next. The unrolled schema has no such columns. Dropping them from the plain matrix and sending it to TabPFN-4 with the same settings:
+
+| task     | metric   |    plain |   plain without key modes |   unrolled |
+|:---------|:---------|---------:|--------------------------:|-----------:|
+| lapse    | auroc    |   0.8390 |                    0.8387 |     0.8424 |
+| adoption | auroc    |   0.8639 |                    0.8632 |     0.8715 |
+| growth   | mae      | 190.3525 |                  189.7985 |   182.1411 |
+
+| task     | comparison                                            |   difference |   95% low |   95% high |
+|:---------|:------------------------------------------------------|-------------:|----------:|-----------:|
+| lapse    | TabPFN-4: plain without the key modes, minus plain    |      -0.0003 |   -0.0008 |    +0.0002 |
+| lapse    | TabPFN-4: unrolled, minus plain without the key modes |      +0.0037 |   +0.0029 |    +0.0045 |
+| lapse    | LightGBM: plain without the key modes, minus plain    |      -0.0000 |   -0.0010 |    +0.0009 |
+| lapse    | LightGBM: unrolled, minus plain without the key modes |      +0.0071 |   +0.0058 |    +0.0083 |
+| adoption | TabPFN-4: plain without the key modes, minus plain    |      -0.0007 |   -0.0023 |    +0.0007 |
+| adoption | TabPFN-4: unrolled, minus plain without the key modes |      +0.0083 |   +0.0059 |    +0.0108 |
+| adoption | LightGBM: plain without the key modes, minus plain    |      +0.0012 |   -0.0019 |    +0.0042 |
+| adoption | LightGBM: unrolled, minus plain without the key modes |      +0.0035 |   +0.0005 |    +0.0067 |
+| growth   | TabPFN-4: plain without the key modes, minus plain    |      -0.5540 |   -1.5137 |    +0.2782 |
+| growth   | TabPFN-4: unrolled, minus plain without the key modes |      -7.6574 |  -10.2103 |    -5.4839 |
+| growth   | LightGBM: plain without the key modes, minus plain    |      -0.9546 |   -3.4475 |    +1.0683 |
+| growth   | LightGBM: unrolled, minus plain without the key modes |      -1.5184 |   -3.1412 |    -0.1696 |
+
 ## Calibration (lapse, TabPFN-Rel, unrolled schema)
 
 | predicted probability   |   crates |   predicted |   observed |
@@ -275,4 +300,6 @@ Crates with 300 or more dependents and a probability over 0.5. No release is not
 
 ## Tokens
 
-4,373,291 TabPFN tokens across 33 API runs (every run is listed in `results/runs.csv`).
+5,165,025 TabPFN tokens across 37 API runs, read from the account counter before and after each run (every run is listed in `results/runs.csv`).
+
+`lapse/dfs-plain+tabpfn4` read 443,997 against an estimate of 114,235. Every other run came in at 1.05 to 1.25 times its estimate, so that reading most likely includes other use of the same account in the same minute.

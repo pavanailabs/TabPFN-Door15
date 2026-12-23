@@ -30,7 +30,9 @@ what makes it awkward to put in one row per crate by hand.
    branches (334 feature columns become 510). No data is added and no feature is
    written by hand. It improved TabPFN-Rel on all three tasks: lapse +0.0034
    AUROC [+0.0026, +0.0042], adoption +0.0076 [+0.0054, +0.0098], growth MAE
-   -8.2 [-11.4, -5.6].
+   -8.2 [-11.4, -5.6]. The gain is not an artefact of four arbitrary id columns
+   that only the plain schema produces: with those removed the lead is the
+   same.
 2. **TabPFN-Rel from two YAML files matched 257 lines of hand-written SQL with a
    tuned LightGBM** on the 2026 test year: ahead on lapse (0.8424 against
    0.8352), level on adoption (0.8715 against 0.8730) and on growth (MAE 182
@@ -110,6 +112,14 @@ two foreign keys swapped. With them TabPFN-Rel builds columns such as "average
 time since the last release among the crates that depend on me", which was the
 third most useful column for LightGBM on lapse. On each task at least 11% of
 LightGBM's gain comes from columns that pass through the mirror tables.
+
+One check on that comparison. In the plain schema synthesis also emits the most
+common value of each `deps` key per crate. Every pair of crates occurs once, so
+that is an arbitrary neighbour's id, and it changes from one build to the next.
+The unrolled schema has no such columns. Removing them from the plain matrix
+moved nothing (lapse -0.0003, adoption -0.0007, growth MAE -0.6, all intervals
+include zero), and the unrolled schema's lead over that matrix is +0.0037,
++0.0083 and MAE -7.7.
 
 Each task is one more YAML file with the label query (`tasks/lapse.yaml`, 31
 lines). The cuts are a year apart: train on cuts up to December 2023, validate
@@ -193,6 +203,11 @@ than 0.9, 94% published nothing; of the 8,558 given less than 0.1, 4.6%.
   date of the dependency, or when the two crates share an owner who is still an
   owner today. The second part uses the owners table and is an approximation.
 - 551,716 older releases have no recorded publisher.
+- Rebuilding the features from the same dump gives the same matrices except
+  for the mode columns, where ties are broken differently (the has_lib mode in
+  under 0.2% of rows, the plain schema's key modes in 40 to 50%). In a clean
+  clone the three LightGBM runs on lapse came out at 0.8352 (hand-built,
+  identical), 0.8262 (plain, 0.8274 here) and 0.8344 (unrolled, 0.8345 here).
 - Numbers move a little with the dump date. Cuts are fixed dates, so a later
   dump differs only by deleted crates and edited rows.
 
@@ -238,7 +253,7 @@ make baselines   # floors and LightGBM runs
 make gnn         # GraphSAGE, in its own environment (about 35 minutes on CPU)
 make estimate    # token estimate for every API run, spends nothing
 make smoke       # one small API run, about 13k tokens
-make run         # all API runs, about 4.0M tokens
+make run         # all API runs, about 4.5M tokens
 make forecast    # about 0.39M tokens
 make report      # results/report.md and results/scores.png
 ```
@@ -260,8 +275,11 @@ results/      runs.csv, preds/, labels/, importance/, forecast.csv, report.md
 
 ## Tokens and hardware
 
-4,373,291 TabPFN tokens over 33 API runs. One TabPFN-Rel run cost 31k to 243k
-tokens and took one to two minutes. Feature synthesis runs locally: about 60
+5,165,025 TabPFN tokens over 37 API runs, read from the account counter around
+each run. One reading (443,997 for a run estimated at 114,235) most likely
+includes other use of the same account; every other run came in at 1.05 to 1.25
+times its estimate. One TabPFN-Rel run cost 31k to 243k tokens and took one to
+two minutes. Feature synthesis runs locally: about 60
 seconds per task for the plain schema and 100 for the unrolled one.
 
 Hardware: Prior Labs API for TabPFN-4; everything else on an Apple M5 Pro

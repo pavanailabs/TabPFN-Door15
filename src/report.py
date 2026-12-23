@@ -129,6 +129,44 @@ def seeds_section(tasks):
     return pd.DataFrame(rows)
 
 
+def key_modes_section(tasks):
+    """The plain schema has four key-mode columns the unrolled one lacks (see
+    features_dfs.py). Is the unrolled schema's gain only their absence?"""
+    scores_, diffs = [], []
+    pairs = [
+        ("dfs-plain-noids+tabpfn4", "tabpfn-rel-plain", "TabPFN-4: plain without the key modes, minus plain"),
+        ("tabpfn-rel-unrolled", "dfs-plain-noids+tabpfn4", "TabPFN-4: unrolled, minus plain without the key modes"),
+        ("dfs-plain-noids+lightgbm", "dfs-plain+lightgbm", "LightGBM: plain without the key modes, minus plain"),
+        ("dfs-unrolled+lightgbm", "dfs-plain-noids+lightgbm", "LightGBM: unrolled, minus plain without the key modes"),
+    ]
+    for task in tasks:
+        if "dfs-plain-noids+tabpfn4" not in have(task):
+            continue
+        metric = metric_of(task)
+        scores_.append({
+            "task": task, "metric": metric,
+            "plain": scores(task, "tabpfn-rel-plain")[metric],
+            "plain without key modes": scores(task, "dfs-plain-noids+tabpfn4")[metric],
+            "unrolled": scores(task, "tabpfn-rel-unrolled")[metric],
+        })
+        for x, y, what in pairs:
+            if x in have(task) and y in have(task):
+                dx, dy = store.load_pred(task, x), store.load_pred(task, y)
+                diff, lo, hi = paired_bootstrap(dx.y, dx.pred, dy.pred, metric)
+                diffs.append({"task": task, "comparison": what, "difference": diff, "95% low": lo, "95% high": hi})
+    if not scores_:
+        return []
+    return [
+        "## Is the gain only the plain schema's key-mode columns?", "",
+        "In the plain schema `deps` has two keys to `crates`, and synthesis adds the most common value of each "
+        "key per crate: an arbitrary neighbour's id, which also changes from one build to the next. The unrolled "
+        "schema has no such columns. Dropping them from the plain matrix and sending it to TabPFN-4 with the same "
+        "settings:", "",
+        pd.DataFrame(scores_).to_markdown(index=False, floatfmt=".4f"), "",
+        pd.DataFrame(diffs).to_markdown(index=False, floatfmt="+.4f"), "",
+    ]
+
+
 def calibration(task, run):
     """Predicted probability against what happened, in ten equal-width bins."""
     d = store.load_pred(task, run)
@@ -217,6 +255,8 @@ def main():
                 "average of the seeds' predictions; in the difference row, lowest and highest are the 95% interval.",
                 "", s.fillna("").to_markdown(**fmt), ""]
 
+    out += key_modes_section(list(KINDS))
+
     if "tabpfn-rel-unrolled" in have("lapse"):
         out += ["## Calibration (lapse, TabPFN-Rel, unrolled schema)", "",
                 calibration("lapse", "tabpfn-rel-unrolled").to_markdown(index=False, floatfmt=".3f"), ""]
@@ -248,8 +288,15 @@ def main():
     if store.RUNS.exists():
         runs = pd.read_csv(store.RUNS)
         used = pd.to_numeric(runs.tokens_used, errors="coerce").fillna(0)
-        out += ["## Tokens", "", f"{int(used.sum()):,} TabPFN tokens across {int((used > 0).sum())} API runs "
-                "(every run is listed in `results/runs.csv`).", ""]
+        out += ["## Tokens", "", f"{int(used.sum()):,} TabPFN tokens across {int((used > 0).sum())} API runs, "
+                "read from the account counter before and after each run (every run is listed in "
+                "`results/runs.csv`).", ""]
+        est = pd.to_numeric(runs.tokens_estimated, errors="coerce")
+        odd = runs[used > 2 * est]
+        for r in odd.itertuples():
+            out += [f"`{r.task}/{r.run}` read {int(r.tokens_used):,} against an estimate of "
+                    f"{int(r.tokens_estimated):,}. Every other run came in at 1.05 to 1.25 times its estimate, "
+                    "so that reading most likely includes other use of the same account in the same minute.", ""]
     (store.RESULTS / "report.md").write_text("\n".join(out))
     print("\n".join(out))
 
