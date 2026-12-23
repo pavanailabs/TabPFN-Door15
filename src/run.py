@@ -10,7 +10,9 @@ Two kinds of run:
   <blocks>+tabpfn4         column blocks joined and sent to TabPFN-4 with TabPFN-Rel's backend
                            settings. Blocks: hand (the hand-built table), windows (its
                            recent-window counts only), dfs-plain / dfs-unrolled (TabPFN-Rel's
-                           own matrix), dfs-own (that matrix, crate's own versions only).
+                           own matrix), dfs-own (that matrix, crate's own versions only),
+                           dfs-plain-noids (plain matrix without the key-mode columns,
+                           see features_dfs.py).
 
 Each run is skipped if its predictions exist. Tokens are measured from the
 account counter before and after, and the door's total is capped.
@@ -76,6 +78,13 @@ PLAN += [
     ("adoption", "tabpfn-rel-unrolled", 1),
     ("adoption", "tabpfn-rel-unrolled", 2),
 ]
+# Is the unrolled schema's gain only the loss of the plain schema's key-mode columns?
+PLAN += [
+    ("lapse", "dfs-plain+tabpfn4", 0),
+    ("lapse", "dfs-plain-noids+tabpfn4", 0),
+    ("adoption", "dfs-plain-noids+tabpfn4", 0),
+    ("growth", "dfs-plain-noids+tabpfn4", 0),
+]
 
 
 def run_name(run, seed):
@@ -124,6 +133,8 @@ def block(task, name):
         return fit[cols + ["y"]].rename(columns={"y": "_y"}), test[cols]
     schema = "unrolled" if name == "dfs-unrolled" else "plain"
     f = features_dfs.load(task, schema)
+    if name == "dfs-plain-noids":
+        f = {k: features_dfs.drop_key_modes(v) for k, v in f.items()}
     fit, test = (f[k].set_index(["_timestamp", "_crate_id"]) for k in ("outer_train", "outer_test"))
     fit.index.names = test.index.names = ["timestamp", "crate_id"]
     test = test.drop(columns="_y", errors="ignore")

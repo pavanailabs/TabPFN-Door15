@@ -74,3 +74,10 @@ adoption,tabpfn-rel-plain-seed2,dfs-plain,tabpfn-rel client,2,159185.0,47469,337
 adoption,tabpfn-rel-unrolled-seed1,dfs-unrolled,tabpfn-rel client,1,159185.0,47469,513.0,,,225830.0,243134.0,78.0,2026-12-23T18:23:30
 adoption,tabpfn-rel-unrolled-seed2,dfs-unrolled,tabpfn-rel client,2,159185.0,47469,513.0,,,225830.0,243134.0,78.0,2026-12-23T18:24:50
 lapse@2026-12-23,forecast-tabpfn-rel-unrolled,dfs-unrolled,tabpfn-rel client,0,150578.0,146045,513.0,,,373667.0,390751.0,233.0,2026-12-23T18:30:14
+lapse,dfs-plain-noids+lightgbm,dfs-plain-noids,lightgbm,0,112515,37058,330,0.79722,"{""num_leaves"": 15, ""min_child_samples"": 200, ""colsample_bytree"": 0.5, ""rounds"": 658, ""log_target"": false}",,,31,2026-12-23T19:01:59
+adoption,dfs-plain-noids+lightgbm,dfs-plain-noids,lightgbm,0,159185,47469,330,0.85811,"{""num_leaves"": 63, ""min_child_samples"": 20, ""colsample_bytree"": 0.5, ""rounds"": 328, ""log_target"": false}",,,34,2026-12-23T19:02:34
+growth,dfs-plain-noids+lightgbm,dfs-plain-noids,lightgbm,0,15049,5009,330,30.65718,"{""num_leaves"": 63, ""min_child_samples"": 20, ""colsample_bytree"": 0.5, ""rounds"": 611, ""log_target"": true}",,,96,2026-12-23T19:04:10
+lapse,dfs-plain+tabpfn4,dfs-plain,tabpfn-4,0,112515,37058,337,,,114235,443997,57,2026-12-23T19:05:18
+lapse,dfs-plain-noids+tabpfn4,dfs-plain-noids,tabpfn-4,0,112515,37058,333,,,113460,122072,55,2026-12-23T19:06:14
+adoption,dfs-plain-noids+tabpfn4,dfs-plain-noids,tabpfn-4,0,159185,47469,333,,,177622,194927,68,2026-12-23T19:07:24
+growth,dfs-plain-noids+tabpfn4,dfs-plain-noids,tabpfn-4,0,15049,5009,333,,,28918,30738,38,2026-12-23T19:08:04

@@ -9,6 +9,7 @@ runs see exactly the columns TabPFN-4 sees. No API calls.
 """
 
 import argparse
+import re
 import time
 import warnings
 
@@ -57,6 +58,17 @@ def dfs_frames(ctx):
         "outer_train": build(outer.db_state, full, full, "outer"),
         "outer_test": build(outer.db_state, outer.eval_table, full, "outer"),
     }
+
+
+# In the plain schema deps has two keys to crates, and synthesis adds the most
+# common value of each key per crate. Every pair occurs once, so that is an
+# arbitrary neighbour's id (or the crate's own). The unrolled schema has no
+# such columns, so runs named "noids" drop them to keep the comparison fair.
+KEY_MODES = re.compile(r"MODE\(deps\[\w+\]\.\w+\)")
+
+
+def drop_key_modes(X):
+    return X[[c for c in X.columns if not KEY_MODES.search(c)]]
 
 
 def path(task, schema, name):

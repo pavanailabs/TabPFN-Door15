@@ -162,6 +162,10 @@ def run(task, schemas):
             continue
         f = features_dfs.load(task, schema)
         tuned_lgb(task, name, f["inner_train"], f["inner_val"], f["outer_train"], f["outer_test"], "_y", "_crate_id")
+    name = "dfs-plain-noids+lightgbm"
+    if "plain" in schemas and features_dfs.path(task, "plain", "outer_test").exists() and not store.done(task, name):
+        f = {k: features_dfs.drop_key_modes(v) for k, v in features_dfs.load(task, "plain").items()}
+        tuned_lgb(task, name, f["inner_train"], f["inner_val"], f["outer_train"], f["outer_test"], "_y", "_crate_id")
 
 
 if __name__ == "__main__":
