@@ -1,0 +1,76 @@
+task,run,features,model,seed,train_rows,test_rows,columns,val_score,config,tokens_estimated,tokens_used,seconds,finished
+lapse,constant,none,constant,0,112515.0,37058,,,,,,,2026-12-23T17:39:26
+lapse,own-history,past labels,mean of the crate's past labels,0,112515.0,37058,,,,,,,2026-12-23T17:39:26
+lapse,best-single-column,1 column,minus active_months_365,0,112515.0,37058,1.0,0.75282,,,,,2026-12-23T17:39:27
+lapse,days-since-release,1 column,days since last release,0,112515.0,37058,1.0,,,,,,2026-12-23T17:39:27
+lapse,hand+lightgbm,hand,lightgbm,0,112515.0,37058,107.0,0.80744,"{""num_leaves"": 15, ""min_child_samples"": 20, ""colsample_bytree"": 0.5, ""rounds"": 85, ""log_target"": false}",,,10.0,2026-12-23T17:39:36
+lapse,dfs-plain+lightgbm,dfs-plain,lightgbm,0,112515.0,37058,334.0,0.79512,"{""num_leaves"": 15, ""min_child_samples"": 200, ""colsample_bytree"": 0.5, ""rounds"": 322, ""log_target"": false}",,,28.0,2026-12-23T17:40:04
+lapse,dfs-unrolled+lightgbm,dfs-unrolled,lightgbm,0,112515.0,37058,510.0,0.79667,"{""num_leaves"": 63, ""min_child_samples"": 200, ""colsample_bytree"": 0.5, ""rounds"": 182, ""log_target"": false}",,,38.0,2026-12-23T17:40:43
+adoption,constant,none,constant,0,159185.0,47469,,,,,,,2026-12-23T17:40:43
+adoption,own-history,past labels,mean of the crate's past labels,0,159185.0,47469,,,,,,,2026-12-23T17:40:43
+adoption,best-single-column,1 column,maintainer_outside_dependents_365,0,159185.0,47469,1.0,0.75852,,,,,2026-12-23T17:40:44
+adoption,hand+lightgbm,hand,lightgbm,0,159185.0,47469,107.0,0.88079,"{""num_leaves"": 63, ""min_child_samples"": 20, ""colsample_bytree"": 0.5, ""rounds"": 265, ""log_target"": false}",,,22.0,2026-12-23T17:41:06
+smoke,tabpfn-rel-unrolled,dfs-unrolled,tabpfn-rel client,0,,1853,,,,,12637.0,83.0,2026-12-23T17:41:15
+adoption,dfs-plain+lightgbm,dfs-plain,lightgbm,0,159185.0,47469,334.0,0.85475,"{""num_leaves"": 63, ""min_child_samples"": 200, ""colsample_bytree"": 0.5, ""rounds"": 165, ""log_target"": false}",,,26.0,2026-12-23T17:41:33
+adoption,dfs-unrolled+lightgbm,dfs-unrolled,lightgbm,0,159185.0,47469,510.0,0.86425,"{""num_leaves"": 63, ""min_child_samples"": 20, ""colsample_bytree"": 0.5, ""rounds"": 230, ""log_target"": false}",,,52.0,2026-12-23T17:42:25
+growth,constant,none,constant,0,15049.0,5009,,,,,,,2026-12-23T17:42:25
+growth,own-history,past labels,mean of the crate's past labels,0,15049.0,5009,,,,,,,2026-12-23T17:42:25
+growth,same-as-last-year,1 column,new dependents in the past 365 days,0,15049.0,5009,,,,,,,2026-12-23T17:42:25
+lapse,tabpfn-rel-plain,dfs-plain,tabpfn-rel client,0,112515.0,37058,337.0,,,114235.0,123997.0,89.0,2026-12-23T17:42:55
+growth,hand+lightgbm,hand,lightgbm,0,15049.0,5009,107.0,30.68875,"{""num_leaves"": 63, ""min_child_samples"": 20, ""colsample_bytree"": 0.5, ""rounds"": 2027, ""log_target"": false}",,,113.0,2026-12-23T17:44:18
+lapse,tabpfn-rel-unrolled,dfs-unrolled,tabpfn-rel client,0,112515.0,37058,513.0,,,148352.0,156964.0,108.0,2026-12-23T17:44:46
+lapse,hand+tabpfn4,hand,tabpfn-4,0,112515.0,37058,108.0,,,69845.0,81661.0,43.0,2026-12-23T17:45:30
+growth,dfs-plain+lightgbm,dfs-plain,lightgbm,0,15049.0,5009,334.0,32.10501,"{""num_leaves"": 63, ""min_child_samples"": 20, ""colsample_bytree"": 0.5, ""rounds"": 1544, ""log_target"": false}",,,106.0,2026-12-23T17:46:04
+adoption,tabpfn-rel-plain,dfs-plain,tabpfn-rel client,0,159185.0,47469,337.0,,,178694.0,197625.0,107.0,2026-12-23T17:47:19
+growth,dfs-unrolled+lightgbm,dfs-unrolled,lightgbm,0,15049.0,5009,510.0,28.90029,"{""num_leaves"": 63, ""min_child_samples"": 20, ""colsample_bytree"": 0.5, ""rounds"": 1071, ""log_target"": true}",,,151.0,2026-12-23T17:48:35
+adoption,tabpfn-rel-unrolled,dfs-unrolled,tabpfn-rel client,0,159185.0,47469,513.0,,,225830.0,243134.0,133.0,2026-12-23T17:49:35
+adoption,hand+tabpfn4,hand,tabpfn-4,0,159185.0,47469,108.0,,,117363.0,141409.0,51.0,2026-12-23T17:50:27
+growth,tabpfn-rel-plain,dfs-plain,tabpfn-rel client,0,15049.0,5009,337.0,,,29118.0,31230.0,57.0,2026-12-23T17:51:25
+growth,tabpfn-rel-unrolled,dfs-unrolled,tabpfn-rel client,0,15049.0,5009,513.0,,,37909.0,39729.0,89.0,2026-12-23T17:52:56
+growth,hand+tabpfn4,hand,tabpfn-4,0,15049.0,5009,108.0,,,24000.0,26928.0,27.0,2026-12-23T17:53:25
+lapse@2024-12-14,constant,none,constant,0,83897.0,28471,,,,,,,2026-12-23T17:53:33
+lapse@2024-12-14,own-history,past labels,mean of the crate's past labels,0,83897.0,28471,,,,,,,2026-12-23T17:53:33
+lapse@2024-12-14,best-single-column,1 column,days_since_release,0,83897.0,28471,1.0,0.77622,,,,,2026-12-23T17:53:33
+lapse@2024-12-14,days-since-release,1 column,days since last release,0,83897.0,28471,1.0,,,,,,2026-12-23T17:53:33
+lapse@2024-12-14,hand+lightgbm,hand,lightgbm,0,83897.0,28471,107.0,0.85327,"{""num_leaves"": 63, ""min_child_samples"": 20, ""colsample_bytree"": 0.5, ""rounds"": 135, ""log_target"": false}",,,15.0,2026-12-23T17:53:48
+lapse,dfs-own+tabpfn4,dfs-own,tabpfn-4,0,112515.0,37058,77.0,,,63836.0,72160.0,35.0,2026-12-23T17:54:02
+lapse@2024-12-14,dfs-plain+lightgbm,dfs-plain,lightgbm,0,83897.0,28471,334.0,0.84301,"{""num_leaves"": 63, ""min_child_samples"": 200, ""colsample_bytree"": 0.5, ""rounds"": 171, ""log_target"": false}",,,28.0,2026-12-23T17:54:16
+lapse@2024-12-14,dfs-unrolled+lightgbm,dfs-unrolled,lightgbm,0,83897.0,28471,510.0,0.84535,"{""num_leaves"": 63, ""min_child_samples"": 200, ""colsample_bytree"": 0.5, ""rounds"": 206, ""log_target"": false}",,,36.0,2026-12-23T17:54:53
+adoption@2024-12-14,constant,none,constant,0,123856.0,35254,,,,,,,2026-12-23T17:54:53
+adoption@2024-12-14,own-history,past labels,mean of the crate's past labels,0,123856.0,35254,,,,,,,2026-12-23T17:54:53
+adoption@2024-12-14,best-single-column,1 column,maintainer_crates_with_dependents,0,123856.0,35254,1.0,0.73366,,,,,2026-12-23T17:54:54
+lapse,tabpfn-rel-unrolled-seed1,dfs-unrolled,tabpfn-rel client,1,112515.0,37058,513.0,,,148352.0,156964.0,64.0,2026-12-23T17:55:08
+adoption@2024-12-14,hand+lightgbm,hand,lightgbm,0,123856.0,35254,107.0,0.87266,"{""num_leaves"": 63, ""min_child_samples"": 200, ""colsample_bytree"": 0.5, ""rounds"": 287, ""log_target"": false}",,,27.0,2026-12-23T17:55:20
+adoption@2024-12-14,dfs-plain+lightgbm,dfs-plain,lightgbm,0,123856.0,35254,334.0,0.85263,"{""num_leaves"": 63, ""min_child_samples"": 200, ""colsample_bytree"": 0.5, ""rounds"": 187, ""log_target"": false}",,,31.0,2026-12-23T17:55:52
+lapse,tabpfn-rel-unrolled-seed2,dfs-unrolled,tabpfn-rel client,2,112515.0,37058,513.0,,,148352.0,156964.0,67.0,2026-12-23T17:56:17
+adoption@2024-12-14,dfs-unrolled+lightgbm,dfs-unrolled,lightgbm,0,123856.0,35254,510.0,0.85999,"{""num_leaves"": 15, ""min_child_samples"": 200, ""colsample_bytree"": 0.5, ""rounds"": 391, ""log_target"": false}",,,50.0,2026-12-23T17:56:42
+growth@2024-12-14,constant,none,constant,0,10994.0,4052,,,,,,,2026-12-23T17:56:42
+growth@2024-12-14,own-history,past labels,mean of the crate's past labels,0,10994.0,4052,,,,,,,2026-12-23T17:56:42
+growth@2024-12-14,same-as-last-year,1 column,new dependents in the past 365 days,0,10994.0,4052,,,,,,,2026-12-23T17:56:42
+growth@2024-12-14,hand+lightgbm,hand,lightgbm,0,10994.0,4052,107.0,19.85439,"{""num_leaves"": 63, ""min_child_samples"": 20, ""colsample_bytree"": 0.5, ""rounds"": 212, ""log_target"": true}",,,55.0,2026-12-23T17:57:37
+lapse,dfs-unrolled+windows+tabpfn4,dfs-unrolled+windows,tabpfn-4,0,112515.0,37058,529.0,,,151453.0,160065.0,77.0,2026-12-23T17:58:37
+growth@2024-12-14,dfs-plain+lightgbm,dfs-plain,lightgbm,0,10994.0,4052,334.0,19.8483,"{""num_leaves"": 63, ""min_child_samples"": 20, ""colsample_bytree"": 0.5, ""rounds"": 513, ""log_target"": true}",,,99.0,2026-12-23T17:59:16
+lapse,dfs-unrolled+hand+tabpfn4,dfs-unrolled+hand,tabpfn-4,0,112515.0,37058,620.0,,,169093.0,181771.0,88.0,2026-12-23T18:00:07
+growth@2024-12-14,dfs-unrolled+lightgbm,dfs-unrolled,lightgbm,0,10994.0,4052,510.0,20.04551,"{""num_leaves"": 63, ""min_child_samples"": 20, ""colsample_bytree"": 0.5, ""rounds"": 278, ""log_target"": true}",,,115.0,2026-12-23T18:01:11
+adoption,dfs-unrolled+hand+tabpfn4,dfs-unrolled+hand,tabpfn-4,0,159185.0,47469,620.0,,,254487.0,277879.0,100.0,2026-12-23T18:01:50
+growth,dfs-unrolled+hand+tabpfn4,dfs-unrolled+hand,tabpfn-4,0,15049.0,5009,620.0,,,43255.0,46401.0,49.0,2026-12-23T18:02:42
+lapse@2024-12-14,tabpfn-rel-plain,dfs-plain,tabpfn-rel client,0,83897.0,28471,337.0,,,79041.0,86434.0,65.0,2026-12-23T18:03:48
+growth,graphsage,graph,graphsage (RelArena default),0,15049.0,5009,,,"{""channels"": 128, ""num_layers"": 2, ""aggr"": ""sum"", ""num_neighbors"": 128, ""lr"": 0.005}",,,388.0,2026-12-23T18:03:52
+lapse@2024-12-14,tabpfn-rel-unrolled,dfs-unrolled,tabpfn-rel client,0,83897.0,28471,513.0,,,104671.0,111207.0,94.0,2026-12-23T18:05:24
+adoption,graphsage,graph,graphsage (RelArena default),0,159185.0,47469,,,"{""channels"": 128, ""num_layers"": 2, ""aggr"": ""sum"", ""num_neighbors"": 128, ""lr"": 0.005}",,,797.0,2026-12-23T18:06:06
+lapse@2024-12-14,hand+tabpfn4,hand,tabpfn-4,0,83897.0,28471,108.0,,,45692.0,54672.0,44.0,2026-12-23T18:06:09
+lapse,graphsage,graph,graphsage (RelArena default),0,112515.0,37058,,,"{""channels"": 128, ""num_layers"": 2, ""aggr"": ""sum"", ""num_neighbors"": 128, ""lr"": 0.005}",,,972.0,2026-12-23T18:06:41
+adoption@2024-12-14,tabpfn-rel-plain,dfs-plain,tabpfn-rel client,0,123856.0,35254,337.0,,,124123.0,138775.0,78.0,2026-12-23T18:07:29
+adoption@2024-12-14,tabpfn-rel-unrolled,dfs-unrolled,tabpfn-rel client,0,123856.0,35254,513.0,,,160415.0,173802.0,105.0,2026-12-23T18:09:16
+smoke-gnn,graphsage,graph,graphsage (RelArena default),0,5675.0,1853,,,"{""channels"": 128, ""num_layers"": 2, ""aggr"": ""sum"", ""num_neighbors"": 128, ""lr"": 0.005}",,,131.0,2026-12-23T18:09:32
+adoption@2024-12-14,hand+tabpfn4,hand,tabpfn-4,0,123856.0,35254,108.0,,,76903.0,95576.0,42.0,2026-12-23T18:09:59
+growth@2024-12-14,tabpfn-rel-plain,dfs-plain,tabpfn-rel client,0,10994.0,4052,337.0,,,24430.0,26144.0,53.0,2026-12-23T18:10:54
+growth@2024-12-14,tabpfn-rel-unrolled,dfs-unrolled,tabpfn-rel client,0,10994.0,4052,513.0,,,30977.0,32478.0,67.0,2026-12-23T18:12:03
+growth@2024-12-14,hand+tabpfn4,hand,tabpfn-4,0,10994.0,4052,108.0,,,24000.0,26422.0,53.0,2026-12-23T18:12:57
+lapse,tabpfn-rel-plain-seed1,dfs-plain,tabpfn-rel client,1,112515.0,37058,337.0,,,114235.0,123997.0,48.0,2026-12-23T18:19:20
+lapse,tabpfn-rel-plain-seed2,dfs-plain,tabpfn-rel client,2,112515.0,37058,337.0,,,114235.0,123997.0,45.0,2026-12-23T18:20:06
+adoption,tabpfn-rel-plain-seed1,dfs-plain,tabpfn-rel client,1,159185.0,47469,337.0,,,178694.0,197625.0,60.0,2026-12-23T18:21:08
+adoption,tabpfn-rel-plain-seed2,dfs-plain,tabpfn-rel client,2,159185.0,47469,337.0,,,178694.0,197625.0,60.0,2026-12-23T18:22:10
+adoption,tabpfn-rel-unrolled-seed1,dfs-unrolled,tabpfn-rel client,1,159185.0,47469,513.0,,,225830.0,243134.0,78.0,2026-12-23T18:23:30
+adoption,tabpfn-rel-unrolled-seed2,dfs-unrolled,tabpfn-rel client,2,159185.0,47469,513.0,,,225830.0,243134.0,78.0,2026-12-23T18:24:50
+lapse@2026-12-23,forecast-tabpfn-rel-unrolled,dfs-unrolled,tabpfn-rel client,0,150578.0,146045,513.0,,,373667.0,390751.0,233.0,2026-12-23T18:30:14
