@@ -1,0 +1,10 @@
+tabpfn-rel[api]
+relarena[lightgbm]
+tabpfn-client
+duckdb
+pandas
+pyarrow
+scikit-learn
+matplotlib
+tabulate
+python-dotenv
