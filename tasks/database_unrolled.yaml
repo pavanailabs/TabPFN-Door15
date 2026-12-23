@@ -1,0 +1,85 @@
+# Same data as database.yaml, with the dependency graph unrolled by one hop.
+#
+# TabPFN-Rel walks the schema as a tree rooted at crates and does not pass
+# through crates a second time, so in database.yaml it sees how many
+# dependencies and dependents a crate has but nothing about them. Here the same
+# Parquet files are listed again under mirror names (upstream, downstream),
+# which turns each loop into a branch:
+#   crates <- deps  -> upstream   <- upstream_versions     what I depend on
+#   crates <- rdeps -> downstream <- downstream_versions   who depends on me
+# No new data and no hand-built columns: only table names and foreign keys.
+crates:
+  pkey: id
+  time_col: created_at
+  path: crates.parquet
+  columns: [id, name, created_at]
+versions:
+  pkey: id
+  time_col: created_at
+  path: versions.parquet
+  fkeys:
+    crate_id: crates
+    published_by: users
+deps:
+  pkey: id
+  time_col: created_at
+  path: deps.parquet
+  fkeys:
+    crate_id: crates
+    dep_crate_id: upstream
+rdeps:
+  pkey: id
+  time_col: created_at
+  path: deps.parquet
+  fkeys:
+    dep_crate_id: crates
+    crate_id: downstream
+upstream:
+  pkey: id
+  time_col: created_at
+  path: crates.parquet
+  columns: [id, created_at]
+upstream_versions:
+  pkey: id
+  time_col: created_at
+  path: versions.parquet
+  columns: [id, crate_id, created_at, major, is_prerelease]
+  fkeys:
+    crate_id: upstream
+downstream:
+  pkey: id
+  time_col: created_at
+  path: crates.parquet
+  columns: [id, created_at]
+downstream_versions:
+  pkey: id
+  time_col: created_at
+  path: versions.parquet
+  columns: [id, crate_id, created_at, major, is_prerelease]
+  fkeys:
+    crate_id: downstream
+users:
+  pkey: id
+  path: users.parquet
+keywords:
+  pkey: id
+  path: keywords.parquet
+  columns: [id, keyword]
+categories:
+  pkey: id
+  path: categories.parquet
+  columns: [id, slug]
+crate_keywords:
+  pkey: id
+  time_col: created_at
+  path: crate_keywords.parquet
+  fkeys:
+    crate_id: crates
+    keyword_id: keywords
+crate_categories:
+  pkey: id
+  time_col: created_at
+  path: crate_categories.parquet
+  fkeys:
+    crate_id: crates
+    category_id: categories
